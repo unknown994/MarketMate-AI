@@ -1,0 +1,6 @@
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+google-genai==1.75.0
+firebase-admin==7.8.0
+python-dotenv==1.2.4

@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function ownsExistingDocument() {
+      return signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function ownsIncomingDocument() {
+      return signedIn() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function isSupportedCollection(collection) {
+      return collection in [
+        'businesses',
+        'campaigns',
+        'generated_content',
+        'audience_research',
+        'offers',
+        'campaign_metrics',
+        'ai_recommendations'
+      ];
+    }
+
+    match /{collection}/{documentId} {
+      allow read, delete: if isSupportedCollection(collection)
+        && ownsExistingDocument();
+      allow create: if isSupportedCollection(collection)
+        && ownsIncomingDocument();
+      allow update: if isSupportedCollection(collection)
+        && ownsExistingDocument()
+        && ownsIncomingDocument();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
